@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application conventions
+- Keep the existing TanStack Start routing and Worker target; the project platform requires this framework rather than a SPA/Next.js conversion.
+- Keep the public landing and login routes top-level, and the signed-in shell under the client-only authenticated layout; browser sessions cannot be read during SSR.
+- Treat account-type metadata only as presentation state, never authorization; future permissions must use protected role tables and server checks.
+- New authored component filenames use PascalCase; utilities and generated platform components retain their existing conventions.
+- Use static illustrative marketplace data for v1; do not create app tables until a later requested milestone.
