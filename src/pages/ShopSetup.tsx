@@ -10,6 +10,7 @@ import {
   LoaderCircle,
   Pencil,
   Plus,
+  Sparkles,
   Star,
   Trash2,
   X,
@@ -19,6 +20,8 @@ import { Button } from "@/components/ui/button";
 import { AppShell } from "@/components/AppShell";
 import { useSignedInUser } from "@/components/AuthProvider";
 import { supabase } from "@/integrations/supabase/client";
+import { AutofillDialog } from "@/components/AutofillDialog";
+import { requestAutofill, type AutofillDraft } from "@/lib/autofill";
 import { payoutComplete, useProfile, useRefreshProfile, type Profile } from "@/lib/profile";
 import {
   errorMessage,
@@ -291,10 +294,48 @@ function BarberForm({
   );
 }
 
+function useBarberPhotos(barberId: string) {
+  return useQuery({
+    queryKey: ["barber_photos", barberId],
+    queryFn: async (): Promise<BarberPhoto[]> => {
+      const { data, error } = await supabase
+        .from("barber_photos")
+        .select("*")
+        .eq("barber_id", barberId)
+        .order("sort_order")
+        .order("created_at");
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
 function BarberCard({ barber, onChange }: { barber: Barber; onChange: () => Promise<void> }) {
+  const queryClient = useQueryClient();
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const { data: photos = [] } = useBarberPhotos(barber.id);
+  // Which photos the AI should look at this time. Screen-only: never stored, cleared on reload.
+  const [aiSelected, setAiSelected] = useState<Set<string>>(() => new Set());
+  const aiPhotoIds = photos.filter((p) => aiSelected.has(p.id)).map((p) => p.id);
+  const [drafting, setDrafting] = useState(false);
+  const [draft, setDraft] = useState<AutofillDraft | null>(null);
+  const [aiError, setAiError] = useState("");
+  const [applied, setApplied] = useState(false);
+
+  async function autofill() {
+    setDrafting(true);
+    setAiError("");
+    setApplied(false);
+    try {
+      setDraft(await requestAutofill(barber.id, aiPhotoIds));
+    } catch (failure) {
+      setAiError(errorMessage(failure));
+    } finally {
+      setDrafting(false);
+    }
+  }
 
   async function remove() {
     if (!window.confirm(`Remove ${barber.name}? Their services, slots and photos go too.`)) return;
@@ -354,27 +395,70 @@ function BarberCard({ barber, onChange }: { barber: Barber; onChange: () => Prom
         </div>
       </div>
       {error && <p className="dash-error">{error}</p>}
-      <PhotoManager barberId={barber.id} />
+      <PhotoManager barberId={barber.id} selected={aiSelected} onSelectedChange={setAiSelected} />
+      <div className="dash-ai-bar">
+        <Button
+          variant="pill"
+          size="sm"
+          onClick={() => void autofill()}
+          disabled={drafting || aiPhotoIds.length === 0}
+        >
+          {drafting ? <LoaderCircle className="animate-spin" /> : <Sparkles />}
+          {drafting ? "AI 撰寫中…" : "AI 自動填寫"}
+        </Button>
+        <span className="dash-meta">
+          {photos.length === 0
+            ? "先上傳作品照，AI 才能幫你寫"
+            : aiPhotoIds.length === 0
+              ? "勾選照片的 AI，再按「AI 自動填寫」"
+              : `AI 會為勾選的 ${aiPhotoIds.length} 張照片撰寫說明`}
+        </span>
+        {applied && <span className="dash-saved">已套用</span>}
+      </div>
+      {aiError && (
+        <p role="alert" className="dash-error">
+          {aiError}
+        </p>
+      )}
+      <AutofillDialog
+        barberId={barber.id}
+        barberName={barber.name}
+        draft={draft}
+        photos={photos}
+        onClose={() => setDraft(null)}
+        onApplied={async () => {
+          setDraft(null);
+          setApplied(true);
+          await Promise.all([
+            onChange(),
+            queryClient.invalidateQueries({ queryKey: ["barber_photos", barber.id] }),
+          ]);
+        }}
+      />
     </article>
   );
 }
 
-function PhotoManager({ barberId }: { barberId: string }) {
+function PhotoManager({
+  barberId,
+  selected,
+  onSelectedChange,
+}: {
+  barberId: string;
+  selected: Set<string>;
+  onSelectedChange: (next: Set<string>) => void;
+}) {
   const queryClient = useQueryClient();
   const key = ["barber_photos", barberId];
-  const { data: photos } = useQuery({
-    queryKey: key,
-    queryFn: async (): Promise<BarberPhoto[]> => {
-      const { data, error } = await supabase
-        .from("barber_photos")
-        .select("*")
-        .eq("barber_id", barberId)
-        .order("sort_order")
-        .order("created_at");
-      if (error) throw error;
-      return data;
-    },
-  });
+  const { data: photos } = useBarberPhotos(barberId);
+  const allSelected = Boolean(photos?.length) && photos!.every((p) => selected.has(p.id));
+
+  function toggleAi(photoId: string, on: boolean) {
+    const next = new Set(selected);
+    if (on) next.add(photoId);
+    else next.delete(photoId);
+    onSelectedChange(next);
+  }
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const refresh = () => queryClient.invalidateQueries({ queryKey: key });
@@ -446,20 +530,33 @@ function PhotoManager({ barberId }: { barberId: string }) {
     <div className="dash-photos">
       <div className="dash-photos-head">
         <h4>Sample hairstyle photos</h4>
-        <label className={`dash-upload ${busy ? "opacity-50" : ""}`}>
-          {busy ? <LoaderCircle size={14} className="animate-spin" /> : <ImagePlus size={14} />}
-          Upload photos
-          <input
-            type="file"
-            accept="image/*"
-            multiple
-            disabled={busy}
-            onChange={(e) => {
-              void upload(e.target.files);
-              e.target.value = "";
-            }}
-          />
-        </label>
+        <div className="dash-photos-actions">
+          {photos && photos.length > 0 && (
+            <button
+              type="button"
+              className="dash-upload"
+              onClick={() =>
+                onSelectedChange(allSelected ? new Set() : new Set(photos.map((p) => p.id)))
+              }
+            >
+              {allSelected ? "取消全選 / Clear" : "全部選取 / Select all"}
+            </button>
+          )}
+          <label className={`dash-upload ${busy ? "opacity-50" : ""}`}>
+            {busy ? <LoaderCircle size={14} className="animate-spin" /> : <ImagePlus size={14} />}
+            Upload photos
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              disabled={busy}
+              onChange={(e) => {
+                void upload(e.target.files);
+                e.target.value = "";
+              }}
+            />
+          </label>
+        </div>
       </div>
       {error && <p className="dash-error">{error}</p>}
       {photos && photos.length === 0 && (
@@ -470,6 +567,7 @@ function PhotoManager({ barberId }: { barberId: string }) {
           <figure key={photo.id} className={photo.is_featured ? "is-featured" : undefined}>
             <img src={photoUrl(photo.storage_path)} alt={photo.caption ?? "Hairstyle sample"} />
             <input
+              key={`${photo.id}:${photo.caption ?? ""}`}
               className="dash-caption"
               defaultValue={photo.caption ?? ""}
               placeholder="Caption"
@@ -498,6 +596,14 @@ function PhotoManager({ barberId }: { barberId: string }) {
               >
                 <Star size={14} fill={photo.is_featured ? "currentColor" : "none"} />
               </button>
+              <label className="dash-ai-pick" title="Let AI write this photo's caption">
+                <input
+                  type="checkbox"
+                  checked={selected.has(photo.id)}
+                  onChange={(e) => toggleAi(photo.id, e.target.checked)}
+                />
+                AI
+              </label>
               <button
                 type="button"
                 title="Move earlier"

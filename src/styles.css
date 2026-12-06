@@ -1461,6 +1461,93 @@ body::after {
 .dash-photo-tools button[aria-pressed="true"] {
   color: oklch(0.45 0.07 270);
 }
+.dash-photos-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.dash-ai-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+.dash-ai-pick:has(input:checked) {
+  color: oklch(0.45 0.07 270);
+  background: var(--secondary);
+}
+.dash-ai-pick input {
+  accent-color: oklch(0.45 0.07 270);
+}
+.dash-ai-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+.dash-ai-bar .dash-saved {
+  margin-top: 0;
+}
+.ai-dialog {
+  max-width: 640px;
+}
+.ai-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ai-row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  padding: 10px;
+  border-radius: 10px;
+  background: oklch(1 0 0 / 0.8);
+  border: 1px solid var(--border);
+}
+.ai-row img {
+  width: 72px;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.ai-caption {
+  width: 100%;
+  border: 1px solid oklch(0.86 0.025 258);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 13px;
+  background: oklch(1 0 0 / 0.75);
+  outline: none;
+}
+.ai-caption:focus {
+  border-color: oklch(0.55 0.08 262);
+  box-shadow: 0 0 0 4px oklch(0.85 0.06 270 / 0.45);
+}
+.ai-refs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+.ai-used {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
 .dash-tabs {
   display: flex;
   flex-wrap: wrap;
