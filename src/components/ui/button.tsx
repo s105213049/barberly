@@ -9,10 +9,11 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        pill: "rounded-full bg-[linear-gradient(135deg,oklch(0.3_0.05_262),oklch(0.2_0.03_262))] text-primary-foreground shadow-[0_8px_24px_-8px_oklch(0.25_0.06_262/0.6)] hover:shadow-[0_0_24px_oklch(0.8_0.07_250/0.8)] hover:brightness-110",
-        chip: "rounded-full border border-border bg-transparent text-muted-foreground hover:bg-card shadow-none",
-        selected: "rounded-full bg-primary text-primary-foreground shadow-none",
-        tab: "rounded-full bg-card text-foreground shadow-sm",
+        pill: "rounded-[2px] uppercase tracking-[0.14em] bg-[linear-gradient(135deg,oklch(0.3_0.05_262),oklch(0.2_0.03_262))] text-primary-foreground shadow-[0_8px_24px_-8px_oklch(0.25_0.06_262/0.6)] hover:shadow-[0_0_24px_oklch(0.8_0.07_250/0.8)] hover:brightness-110",
+        chip: "rounded-[2px] uppercase tracking-[0.12em] border border-border bg-transparent text-muted-foreground hover:bg-card shadow-none",
+        selected:
+          "rounded-[2px] uppercase tracking-[0.12em] bg-primary text-primary-foreground shadow-none",
+        tab: "rounded-[2px] bg-primary text-primary-foreground shadow-sm",
         card: "barber-card",
         default: "bg-primary text-primary-foreground shadow hover:bg-primary/90",
         destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",

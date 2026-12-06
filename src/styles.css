@@ -5,6 +5,7 @@
 @theme inline {
   --font-sans: "Manrope", "DM Sans", sans-serif;
   --font-display: "Saira", "Manrope", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -825,6 +826,366 @@ body::before {
   .shell-content h1 {
     font-size: 37px;
   }
+}
+/* ================= Design pass 2: HUD / cinematic layer ================= */
+:root {
+  --navy-deep: oklch(0.19 0.035 264);
+  --navy-mid: oklch(0.27 0.045 262);
+  --silver: oklch(0.93 0.012 255);
+  --hud-line: oklch(0.55 0.06 258 / 0.35);
+  --chamfer: polygon(
+    22px 0,
+    100% 0,
+    100% calc(100% - 22px),
+    calc(100% - 22px) 100%,
+    0 100%,
+    0 22px
+  );
+}
+/* faint engineering grid over the whole sky */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(oklch(0.6 0.05 255 / 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(0.6 0.05 255 / 0.06) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: linear-gradient(180deg, black, transparent 70%);
+}
+.site-header {
+  border-bottom: 1px solid var(--hud-line);
+}
+.wordmark {
+  font-weight: 500;
+  letter-spacing: 0.22em;
+}
+.photo-caption,
+.trust-label,
+.section-note,
+.eyebrow,
+.popular-badge,
+.service-tag,
+.barber-location,
+.site-footer {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.eyebrow::before {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--star);
+  box-shadow: 0 0 10px var(--star);
+}
+.eyebrow::after {
+  content: "";
+  width: 40px;
+  height: 1px;
+  background: var(--hud-line);
+}
+/* hero: chamfered sky panel with HUD corner brackets and wind streaks */
+.hero {
+  border-radius: 0;
+  border: 0;
+  clip-path: var(--chamfer);
+  background:
+    repeating-linear-gradient(
+      -24deg,
+      transparent 0 46px,
+      oklch(1 0 0 / 0.18) 46px 47px,
+      transparent 47px 120px
+    ),
+    var(--hero-ground);
+}
+.hero::after {
+  bottom: 22px;
+  width: 120px;
+  background: linear-gradient(90deg, transparent, var(--star) 35%, var(--star) 65%, transparent);
+}
+.hero-center::before,
+.hero-center::after {
+  /* HUD corner brackets framing the headline */
+  content: "";
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid var(--navy-mid);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.hero-center::before {
+  top: 8px;
+  left: 6%;
+  border-right: 0;
+  border-bottom: 0;
+}
+.hero-center::after {
+  top: 8px;
+  right: 6%;
+  border-left: 0;
+  border-bottom: 0;
+}
+.hero h1 {
+  font-weight: 200;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 0.98;
+}
+.hero h1 em {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.hero-photo {
+  border: 0;
+  border-radius: 0;
+  clip-path: polygon(
+    0 0,
+    calc(100% - 34px) 0,
+    100% 34px,
+    100% 100%,
+    34px 100%,
+    0 calc(100% - 34px)
+  );
+  filter: saturate(0.75) contrast(1.06) brightness(1.03);
+}
+.hero-photo-left {
+  transform: rotate(-3deg);
+}
+.hero-photo-right {
+  transform: rotate(3deg);
+}
+.search-form {
+  border-radius: 4px;
+  clip-path: polygon(
+    10px 0,
+    100% 0,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    0 100%,
+    0 10px
+  );
+}
+/* trust strip reads like a spec sheet */
+.trust-strip {
+  border-top: 1px solid var(--hud-line);
+  border-bottom: 1px solid var(--hud-line);
+  margin-top: 28px;
+}
+.partner {
+  font-family: var(--font-display);
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+}
+/* features become numbered HUD tiles */
+.section-heading {
+  font-weight: 200;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.features {
+  counter-reset: feat;
+  gap: 14px;
+}
+.feature {
+  counter-increment: feat;
+  position: relative;
+  flex-direction: column;
+  gap: 12px;
+  padding: 26px 12px 20px;
+  border: 1px solid var(--hud-line);
+  background: oklch(1 0 0 / 0.45);
+  backdrop-filter: blur(8px);
+  clip-path: polygon(
+    14px 0,
+    100% 0,
+    100% calc(100% - 14px),
+    calc(100% - 14px) 100%,
+    0 100%,
+    0 14px
+  );
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.feature:last-child {
+  border: 1px solid var(--hud-line);
+}
+.feature::before {
+  content: "0" counter(feat);
+  position: absolute;
+  top: 9px;
+  right: 12px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--muted-foreground);
+}
+.feature-icon {
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+/* Popular: full-bleed deep navy band, like the mecha against the sky */
+.popular-section {
+  position: relative;
+  padding: 64px 0 76px;
+  margin-bottom: 40px;
+  color: var(--silver);
+  box-shadow: 0 0 0 100vmax var(--navy-deep);
+  clip-path: inset(0 -100vmax);
+  background: var(--navy-deep);
+}
+.popular-section::before {
+  content: "";
+  position: absolute;
+  inset: 0 -100vmax;
+  pointer-events: none;
+  background:
+    radial-gradient(600px 300px at 80% 0%, oklch(0.6 0.09 250 / 0.35), transparent 70%),
+    radial-gradient(500px 260px at 10% 100%, oklch(0.55 0.09 290 / 0.28), transparent 70%);
+}
+.popular-section > * {
+  position: relative;
+}
+.popular-section .section-heading {
+  color: var(--silver);
+}
+.popular-section .section-note {
+  color: oklch(0.72 0.03 258);
+}
+.barber-card {
+  background: linear-gradient(170deg, oklch(0.3 0.045 262 / 0.9), oklch(0.22 0.035 264 / 0.95));
+  border: 1px solid oklch(0.7 0.05 258 / 0.25);
+  border-radius: 0;
+  clip-path: polygon(
+    0 0,
+    calc(100% - 20px) 0,
+    100% 20px,
+    100% 100%,
+    20px 100%,
+    0 calc(100% - 20px)
+  );
+  color: var(--silver);
+}
+.barber-card:hover {
+  box-shadow: none;
+  border-color: oklch(0.8 0.06 250 / 0.6);
+  background: linear-gradient(170deg, oklch(0.34 0.05 262 / 0.95), oklch(0.24 0.04 264));
+}
+.barber-image {
+  filter: saturate(0.7) contrast(1.05);
+  transition: filter 300ms;
+}
+.barber-card:hover .barber-image {
+  filter: saturate(0.95) contrast(1.05);
+}
+.barber-location,
+.card-bottom .text-muted-foreground {
+  color: oklch(0.72 0.03 258);
+}
+.service-tag {
+  background: transparent;
+  border: 1px solid oklch(0.7 0.05 258 / 0.35);
+  color: oklch(0.85 0.02 258);
+  border-radius: 0;
+}
+.card-bottom {
+  border-top-color: oklch(0.7 0.05 258 / 0.2);
+}
+.card-bottom .text-star {
+  color: oklch(0.85 0.06 285);
+  fill: oklch(0.85 0.06 285);
+}
+.popular-badge {
+  border-radius: 0;
+  background: oklch(0.97 0.01 250 / 0.9);
+  color: var(--navy-deep);
+  box-shadow: -3px 0 0 var(--star);
+}
+.site-footer {
+  border-top: 1px solid var(--hud-line);
+}
+/* login: chamfered visual with HUD frame, crisp segmented control */
+.auth-visual {
+  border-radius: 0;
+  border: 0;
+  clip-path: var(--chamfer);
+}
+.auth-visual img {
+  filter: saturate(0.75) contrast(1.05);
+}
+.auth-form h1,
+.shell-content h1 {
+  font-weight: 200;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.segmented {
+  border-radius: 2px;
+  clip-path: polygon(
+    10px 0,
+    100% 0,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    0 100%,
+    0 10px
+  );
+}
+.segmented > * {
+  border-radius: 0 !important;
+}
+.field {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 10px;
+}
+.field input {
+  font-family: var(--font-sans);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 13px;
+  border-radius: 0;
+}
+@media (max-width: 680px) {
+  .hero-center::before,
+  .hero-center::after {
+    display: none;
+  }
+  .features {
+    gap: 10px;
+  }
+  .feature {
+    align-items: flex-start;
+    padding: 22px 12px 14px;
+  }
+  .popular-section {
+    padding: 44px 0 52px;
+  }
+}
+.auth-page .site-header {
+  margin-bottom: 28px;
+}
+.auth-visual::before {
+  /* HUD corner brackets inside the photo */
+  content: "";
+  position: absolute;
+  inset: 18px;
+  z-index: 1;
+  pointer-events: none;
+  --c: oklch(1 0 0 / 0.75);
+  background:
+    linear-gradient(var(--c), var(--c)) top left / 44px 1.5px no-repeat,
+    linear-gradient(var(--c), var(--c)) top left / 1.5px 44px no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / 44px 1.5px no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / 1.5px 44px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / 44px 1.5px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / 1.5px 44px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / 44px 1.5px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / 1.5px 44px no-repeat;
 }
 @media (prefers-reduced-motion: reduce) {
   .fade-in {
