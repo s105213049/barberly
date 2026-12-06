@@ -1,12 +1,15 @@
-import { Link, useNavigate } from "react-router-dom";
-import { usePageMeta } from "@/lib/page-meta";
-import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { LogOut, Scissors, Sparkles } from "lucide-react";
+import { Navigate, useNavigate } from "react-router-dom";
+import { LoaderCircle, Scissors, Sparkles, Store } from "lucide-react";
+import { usePageMeta } from "@/lib/page-meta";
 import { Button } from "@/components/ui/button";
-import { supabase } from "@/integrations/supabase/client";
+import { AppShell } from "@/components/AppShell";
 import { useSignedInUser } from "@/components/AuthProvider";
+import { supabase } from "@/integrations/supabase/client";
 import { accountPresentation } from "@/lib/account";
+import { useProfile, useRefreshProfile } from "@/lib/profile";
+import { errorMessage } from "@/lib/shop";
+
 export default function Barbers() {
   usePageMeta(
     "Your account — Barberly",
@@ -14,43 +17,34 @@ export default function Barbers() {
     { noindex: true },
   );
   const user = useSignedInUser();
-  const presentation = accountPresentation(user.user_metadata);
+  const { data: profile, isPending } = useProfile();
+  const refreshProfile = useRefreshProfile();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  async function signOut() {
+  const presentation = accountPresentation(profile ?? {});
+
+  if (!isPending && profile?.role === "shop") return <Navigate to="/shop" replace />;
+
+  async function becomeShop() {
     setBusy(true);
     setError("");
-    await queryClient.cancelQueries();
-    queryClient.clear();
-    const { error: failure } = await supabase.auth.signOut();
+    // RLS + the guard_profile_role trigger only allow customer -> shop on your own row.
+    const { error: failure } = await supabase
+      .from("profiles")
+      .update({ role: "shop" })
+      .eq("id", user.id);
     if (failure) {
-      setError(failure.message);
+      setError(errorMessage(failure));
       setBusy(false);
       return;
     }
-    navigate("/login", { replace: true });
+    await refreshProfile();
+    navigate("/shop", { replace: true });
   }
+
   return (
-    <div className="page-width">
-      <header className="site-header shell-header">
-        <Link to="/" className="wordmark">
-          Barberly.
-        </Link>
-        <div className="shell-account flex items-center gap-3 text-xs">
-          <span className="break-all">Hi {user.email}</span>
-          {presentation.tag && (
-            <span className="rounded-full bg-secondary px-3 py-1 text-[10px]">
-              {presentation.tag}
-            </span>
-          )}
-          <Button variant="pill" onClick={signOut} disabled={busy}>
-            <LogOut />
-            Sign Out
-          </Button>
-        </div>
-      </header>
+    <AppShell>
       <main className="shell-content fade-in">
         <span className="rounded-full bg-secondary p-5">
           {presentation.isBarber ? (
@@ -62,16 +56,18 @@ export default function Barbers() {
         <span className="eyebrow mt-8">A fresh beginning</span>
         <h1>{presentation.title}</h1>
         <p>{presentation.message}</p>
+        {profile?.role === "customer" && (
+          <Button variant="pill" className="mt-8 h-12 px-6" onClick={becomeShop} disabled={busy}>
+            {busy ? <LoaderCircle className="animate-spin" /> : <Store />}
+            Become a shop
+          </Button>
+        )}
         {error && (
-          <p role="alert" className="text-destructive">
+          <p role="alert" className="mt-4 !text-destructive">
             {error}
           </p>
         )}
       </main>
-      <footer className="site-footer">
-        <span className="wordmark">Barberly.</span>
-        <span>© 2026 Barberly</span>
-      </footer>
-    </div>
+    </AppShell>
   );
 }

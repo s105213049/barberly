@@ -1,0 +1,75 @@
+import type { ReactNode } from "react";
+import { useState } from "react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+import { LogOut } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useSignedInUser } from "@/components/AuthProvider";
+import { supabase } from "@/integrations/supabase/client";
+import { useProfile } from "@/lib/profile";
+import { accountPresentation } from "@/lib/account";
+
+/** Header + footer for signed-in pages. Shop accounts get the shop navigation. */
+export function AppShell({ children }: { children: ReactNode }) {
+  const user = useSignedInUser();
+  const { data: profile } = useProfile();
+  const presentation = accountPresentation(profile ?? {});
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function signOut() {
+    setBusy(true);
+    setError("");
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    const { error: failure } = await supabase.auth.signOut();
+    if (failure) {
+      setError(failure.message);
+      setBusy(false);
+      return;
+    }
+    navigate("/login", { replace: true });
+  }
+
+  return (
+    <div className="page-width">
+      <header className="site-header shell-header">
+        <Link to="/" className="wordmark">
+          Barberly.
+        </Link>
+        {presentation.isBarber && (
+          <nav className="dash-nav" aria-label="Shop">
+            <NavLink to="/shop" end>
+              Shop setup
+            </NavLink>
+            <NavLink to="/shop/bookings">Services & slots</NavLink>
+          </nav>
+        )}
+        <div className="shell-account flex items-center gap-3 text-xs">
+          <span className="break-all">{profile?.display_name?.trim() || user.email}</span>
+          {presentation.tag && (
+            <span className="rounded-full bg-secondary px-3 py-1 text-[10px]">
+              {presentation.tag}
+            </span>
+          )}
+          <Button variant="pill" onClick={signOut} disabled={busy}>
+            <LogOut />
+            Sign Out
+          </Button>
+        </div>
+      </header>
+      {error && (
+        <p role="alert" className="text-center text-xs text-destructive">
+          {error}
+        </p>
+      )}
+      {children}
+      <footer className="site-footer">
+        <span className="wordmark">Barberly.</span>
+        <span>© 2026 Barberly</span>
+      </footer>
+    </div>
+  );
+}

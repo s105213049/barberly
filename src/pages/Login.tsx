@@ -13,7 +13,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/components/AuthProvider";
 import { supabase } from "@/integrations/supabase/client";
-import { signUpOptions, type AccountKind } from "@/lib/account";
+import { homeForRole, signUpOptions, type AccountKind } from "@/lib/account";
+import { useProfile } from "@/lib/profile";
 import woman from "@/assets/woman.jpg";
 export default function Login() {
   usePageMeta(
@@ -22,6 +23,8 @@ export default function Login() {
   );
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { data: profile, isSuccess, isError: profileFailed } = useProfile();
+  const profileLoaded = isSuccess || profileFailed;
   const [signup, setSignup] = useState(false);
   const [role, setRole] = useState<AccountKind>("customer");
   const [email, setEmail] = useState("");
@@ -30,9 +33,10 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  // Once signed in, send the account to its home by profiles.role (shop or customer).
   useEffect(() => {
-    if (user) void navigate("/barbers", { replace: true });
-  }, [user, navigate]);
+    if (user && profileLoaded) void navigate(homeForRole(profile?.role), { replace: true });
+  }, [user, profile, profileLoaded, navigate]);
   async function submit(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
@@ -50,8 +54,8 @@ export default function Login() {
         setError(result.error.message);
         return;
       }
-      if (result.data.session) navigate("/barbers", { replace: true });
-      else setNotice("Check your email to confirm your account.");
+      // With a session, the effect above redirects once the profile loads.
+      if (!result.data.session) setNotice("Check your email to confirm your account.");
     } catch {
       setError("We couldn’t connect. Please try again.");
     } finally {

@@ -11,9 +11,12 @@ import {
 } from "react-router-dom";
 import { AuthProvider } from "@/components/AuthProvider";
 import { RequireAuth } from "@/components/RequireAuth";
+import { RequireShop } from "@/components/RequireShop";
 import Home from "@/pages/Home";
 import Login from "@/pages/Login";
 import Barbers from "@/pages/Barbers";
+import ShopSetup from "@/pages/ShopSetup";
+import ShopBookings from "@/pages/ShopBookings";
 
 function NotFoundComponent() {
   return (
@@ -77,7 +80,8 @@ function RootLayout() {
   );
 }
 
-// The only routes: /, /login and /barbers. Everything else renders the 404 page.
+// Routes: public /, /login; customer home /barbers; shop-only /shop and /shop/bookings.
+// Everything else renders the 404 page.
 export const routes: RouteObject[] = [
   {
     element: <RootLayout />,
@@ -91,6 +95,22 @@ export const routes: RouteObject[] = [
           <RequireAuth>
             <Barbers />
           </RequireAuth>
+        ),
+      },
+      {
+        path: "/shop",
+        element: (
+          <RequireShop>
+            <ShopSetup />
+          </RequireShop>
+        ),
+      },
+      {
+        path: "/shop/bookings",
+        element: (
+          <RequireShop>
+            <ShopBookings />
+          </RequireShop>
         ),
       },
       { path: "*", element: <NotFoundComponent /> },
