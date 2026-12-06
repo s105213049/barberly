@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { toast } from "sonner";
 import { ArrowLeft, CalendarPlus, LoaderCircle, MapPin } from "lucide-react";
 import { usePageMeta } from "@/lib/page-meta";
 import { Button } from "@/components/ui/button";
@@ -30,6 +31,16 @@ export default function BarberDetail() {
   const { data: freeSlots = [] } = useFreeSlots(id);
   const { data: settings = DEFAULT_SETTINGS } = usePlatformSettings();
   const [open, setOpen] = useState(false);
+  const [params, setParams] = useSearchParams();
+
+  // Back from Stripe without paying: the booking stays pending_payment (holding the time).
+  useEffect(() => {
+    if (params.get("payment") !== "cancelled") return;
+    toast("Payment not completed", {
+      description: "Your time is held as pending. Pay or cancel it from My bookings.",
+    });
+    setParams({}, { replace: true });
+  }, [params, setParams]);
   usePageMeta(
     barber ? `${barber.name} — Barberly` : "Barber — Barberly",
     barber?.intro ?? "See this barber's work and book a time.",

@@ -17,6 +17,7 @@ import Login from "@/pages/Login";
 import Barbers from "@/pages/Barbers";
 import BarberDetail from "@/pages/BarberDetail";
 import MyBookings from "@/pages/MyBookings";
+import BookingSuccess from "@/pages/BookingSuccess";
 import { Toaster } from "@/components/ui/sonner";
 import ShopSetup from "@/pages/ShopSetup";
 import ShopBookings from "@/pages/ShopBookings";
@@ -84,7 +85,7 @@ function RootLayout() {
   );
 }
 
-// Routes: public /, /login, /barbers, /barbers/:id; signed-in /bookings;
+// Routes: public /, /login, /barbers, /barbers/:id; signed-in /bookings, /bookings/success;
 // shop-only /shop and /shop/bookings.
 // Everything else renders the 404 page.
 export const routes: RouteObject[] = [
@@ -101,6 +102,14 @@ export const routes: RouteObject[] = [
         element: (
           <RequireAuth>
             <MyBookings />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: "/bookings/success",
+        element: (
+          <RequireAuth>
+            <BookingSuccess />
           </RequireAuth>
         ),
       },

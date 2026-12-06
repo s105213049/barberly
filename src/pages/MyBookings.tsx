@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarX, LoaderCircle, MapPin } from "lucide-react";
+import { CalendarX, CreditCard, LoaderCircle, MapPin } from "lucide-react";
 import { toast } from "sonner";
 import { usePageMeta } from "@/lib/page-meta";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { AppShell } from "@/components/AppShell";
 import { useSignedInUser } from "@/components/AuthProvider";
 import { supabase } from "@/integrations/supabase/client";
 import { DISPLAY_TZ, formatDay, formatTime, STATUS_LABEL, type BookingRow } from "@/lib/booking";
+import { startCheckout } from "@/lib/checkout";
 import { errMessage } from "@/lib/errors";
 import { DEFAULT_SETTINGS, formatMoney, usePlatformSettings } from "@/lib/shop";
 
@@ -19,6 +20,7 @@ export default function MyBookings() {
   const queryClient = useQueryClient();
   const { data: settings = DEFAULT_SETTINGS } = usePlatformSettings();
   const [cancelling, setCancelling] = useState<string | null>(null);
+  const [paying, setPaying] = useState<string | null>(null);
   const {
     data: bookings,
     isPending,
@@ -36,6 +38,16 @@ export default function MyBookings() {
       return data as BookingRow[];
     },
   });
+
+  async function pay(id: string) {
+    setPaying(id);
+    try {
+      await startCheckout(id); // leaves the page for checkout.stripe.com
+    } catch (err) {
+      setPaying(null);
+      toast.error(errMessage(err, "Could not start the payment."));
+    }
+  }
 
   async function cancel(id: string) {
     setCancelling(id);
@@ -111,10 +123,25 @@ export default function MyBookings() {
                     <strong>{formatMoney(b.price ?? 0, settings)}</strong>
                     {live && (
                       <Button
+                        variant="pill"
+                        className="h-8 px-3 text-[10px]"
+                        onClick={() => b.id && pay(b.id)}
+                        disabled={cancelling !== null || paying !== null}
+                      >
+                        {paying === b.id ? (
+                          <LoaderCircle className="animate-spin" />
+                        ) : (
+                          <CreditCard />
+                        )}
+                        Pay now
+                      </Button>
+                    )}
+                    {live && (
+                      <Button
                         variant="chip"
                         className="h-8 px-3 text-[10px]"
                         onClick={() => b.id && cancel(b.id)}
-                        disabled={cancelling !== null}
+                        disabled={cancelling !== null || paying !== null}
                       >
                         {cancelling === b.id ? (
                           <LoaderCircle className="animate-spin" />

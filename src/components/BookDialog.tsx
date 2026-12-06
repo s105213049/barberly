@@ -21,6 +21,7 @@ import {
   startRuns,
   type FreeSlot,
 } from "@/lib/booking";
+import { startCheckout } from "@/lib/checkout";
 import { errMessage } from "@/lib/errors";
 import { formatMoney, type PlatformSettings, type Service } from "@/lib/shop";
 
@@ -36,8 +37,8 @@ type Props = {
 
 /**
  * The Book pop-up: service -> date -> start time -> Confirm. Confirm calls create_booking
- * (1 pending_payment booking + N booking_slots rows in one transaction), closes the dialog and
- * stays on the barber page. M2.1 swaps `confirmBooking` for "create_booking, then Stripe Checkout".
+ * (1 pending_payment booking + N booking_slots rows in one transaction), then sends the customer to
+ * Stripe Checkout for that booking. Only the Stripe webhook marks it paid.
  */
 export function BookDialog({
   open,
@@ -95,24 +96,29 @@ export function BookDialog({
     if (!service || !startId) return;
     setBusy(true);
     setError("");
-    const { error: failure } = await supabase.rpc("create_booking", {
+    const { data: bookingId, error: failure } = await supabase.rpc("create_booking", {
       p_service_id: service.id,
       p_start_slot_id: startId,
     });
-    setBusy(false);
     await queryClient.invalidateQueries({ queryKey: freeSlotsKey(barberId) });
-    if (failure) {
+    if (failure || !bookingId) {
+      setBusy(false);
       setError(errMessage(failure, "Could not complete the booking."));
       setStartId(null);
       return;
     }
     void queryClient.invalidateQueries({ queryKey: ["my_bookings"] });
-    onOpenChange(false);
-    toast.success("Booking reserved", {
-      description: `${service.name} with ${barberName}, ${formatDay(run[0]!.starts_at)} ${formatTime(
-        run[0]!.starts_at,
-      )}–${formatTime(run[run.length - 1]!.ends_at)}. See it under My bookings.`,
-    });
+    try {
+      await startCheckout(bookingId); // leaves the page for checkout.stripe.com
+    } catch (err) {
+      setBusy(false);
+      onOpenChange(false);
+      toast.error("Payment did not start", {
+        description: `${errMessage(err)} Your time (${formatDay(run[0]!.starts_at)} ${formatTime(
+          run[0]!.starts_at,
+        )}) is held as pending. Pay for it from My bookings.`,
+      });
+    }
   }
 
   return (
@@ -231,10 +237,12 @@ export function BookDialog({
           </Button>
           <Button variant="pill" onClick={confirmBooking} disabled={!service || !startId || busy}>
             {busy && <LoaderCircle className="animate-spin" />}
-            Confirm booking
+            Confirm and pay
           </Button>
         </DialogFooter>
-        <p className="book-fineprint">No payment is taken yet. Your booking is held as pending.</p>
+        <p className="book-fineprint">
+          You pay securely on Stripe (test mode). The booking is confirmed once payment succeeds.
+        </p>
       </DialogContent>
     </Dialog>
   );
