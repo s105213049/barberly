@@ -1,4 +1,5 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "react-router-dom";
+import { usePageMeta } from "@/lib/page-meta";
 import { useEffect, useState, type FormEvent } from "react";
 import {
   ArrowLeft,
@@ -14,27 +15,11 @@ import { useAuth } from "@/components/AuthProvider";
 import { supabase } from "@/integrations/supabase/client";
 import { signUpOptions, type AccountKind } from "@/lib/account";
 import woman from "@/assets/woman.jpg.asset.json";
-export const Route = createFileRoute("/login")({
-  head: () => ({
-    meta: [
-      { title: "Sign in or join — Barberly" },
-      {
-        name: "description",
-        content:
-          "Join Barberly as a customer or barber. Sign in to your account with email and password.",
-      },
-      { property: "og:title", content: "Sign in or join — Barberly" },
-      {
-        property: "og:description",
-        content: "Your next good hair day starts here. Join the Barberly community.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
-  component: Login,
-});
-function Login() {
+export default function Login() {
+  usePageMeta(
+    "Sign in or join — Barberly",
+    "Join Barberly as a customer or barber. Sign in to your account with email and password.",
+  );
   const navigate = useNavigate();
   const { user } = useAuth();
   const [signup, setSignup] = useState(false);
@@ -46,7 +31,7 @@ function Login() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   useEffect(() => {
-    if (user) void navigate({ to: "/barbers", replace: true });
+    if (user) void navigate("/barbers", { replace: true });
   }, [user, navigate]);
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -65,7 +50,7 @@ function Login() {
         setError(result.error.message);
         return;
       }
-      if (result.data.session) await navigate({ to: "/barbers", replace: true });
+      if (result.data.session) navigate("/barbers", { replace: true });
       else setNotice("Check your email to confirm your account.");
     } catch {
       setError("We couldn’t connect. Please try again.");

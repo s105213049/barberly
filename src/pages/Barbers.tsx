@@ -1,29 +1,19 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "react-router-dom";
+import { usePageMeta } from "@/lib/page-meta";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { LogOut, Scissors, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import { useSignedInUser } from "@/components/AuthProvider";
 import { accountPresentation } from "@/lib/account";
-export const Route = createFileRoute("/_authenticated/barbers")({
-  head: () => ({
-    meta: [
-      { title: "Your account — Barberly" },
-      {
-        name: "description",
-        content: "Your Barberly account. A home for your next good hair day.",
-      },
-      { property: "og:title", content: "Your account — Barberly" },
-      { property: "og:description", content: "Welcome to your Barberly community." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "robots", content: "noindex" },
-    ],
-  }),
-  component: Barbers,
-});
-function Barbers() {
-  const { user } = Route.useRouteContext();
+export default function Barbers() {
+  usePageMeta(
+    "Your account — Barberly",
+    "Your Barberly account. A home for your next good hair day.",
+    { noindex: true },
+  );
+  const user = useSignedInUser();
   const presentation = accountPresentation(user.user_metadata);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -40,7 +30,7 @@ function Barbers() {
       setBusy(false);
       return;
     }
-    await navigate({ to: "/login", replace: true });
+    navigate("/login", { replace: true });
   }
   return (
     <div className="page-width">

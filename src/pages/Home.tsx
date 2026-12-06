@@ -1,4 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { Link } from "react-router-dom";
+import { usePageMeta } from "@/lib/page-meta";
 import { useState, type FormEvent } from "react";
 import {
   Search,
@@ -25,27 +26,11 @@ import { barbers, filterBarbers, services, type ServiceFilter } from "@/lib/barb
 import man from "@/assets/man.jpg.asset.json";
 import woman from "@/assets/woman.jpg.asset.json";
 
-export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "Barberly — Style with Confident Hair" },
-      {
-        name: "description",
-        content:
-          "Discover talented barbers and hairstylists. Find your perfect cut, color, perm or beard service with Barberly.",
-      },
-      { property: "og:title", content: "Barberly — Style with Confident Hair" },
-      {
-        property: "og:description",
-        content: "Your next favorite stylist is right here. Explore the Barberly marketplace.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
-  component: Home,
-});
-function Home() {
+export default function Home() {
+  usePageMeta(
+    "Barberly — Style with Confident Hair",
+    "Discover talented barbers and hairstylists. Find your perfect cut, color, perm or beard service with Barberly.",
+  );
   const { user } = useAuth();
   const [filter, setFilter] = useState<ServiceFilter>("All");
   const [query, setQuery] = useState("");

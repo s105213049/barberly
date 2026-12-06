@@ -1,24 +1,32 @@
-# Screenshot Perfect
+# Barberly
 
-Implement exactly the screenshot and nothing else
+Find your next favorite barber or stylist. A Vite + React single-page app with Supabase auth,
+statically hosted on Vercel.
 
-This project was built with [Lovable](https://lovable.dev).
+## Routes
 
-## Build with Lovable
+- `/` — home and stylist discovery
+- `/login` — sign in, or sign up as a Customer or Barber
+- `/barbers` — signed-in account page (redirects to `/login` when signed out)
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/9e38a6ed-9a71-4ddd-894a-00a906e33170).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+Routing is client-side with `react-router-dom`. `vercel.json` rewrites every path to
+`index.html`, so deep links such as `/login` and `/barbers` load the app instead of a 404.
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+npm install
+npm run dev      # local dev server
+npm run build    # production build into dist/
+npm test         # vitest
 ```
+
+## Environment
+
+The app reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` at build time (see `.env`).
+Set the same variables in the Vercel project settings.
+
+## Deploying to Vercel
+
+Import the repository in Vercel. It detects Vite: build command `npm run build`,
+output directory `dist`.
