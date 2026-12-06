@@ -9,7 +9,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        pill: "rounded-full bg-primary text-primary-foreground hover:bg-primary/85 shadow-none",
+        pill: "rounded-full bg-[linear-gradient(135deg,oklch(0.3_0.05_262),oklch(0.2_0.03_262))] text-primary-foreground shadow-[0_8px_24px_-8px_oklch(0.25_0.06_262/0.6)] hover:shadow-[0_0_24px_oklch(0.8_0.07_250/0.8)] hover:brightness-110",
         chip: "rounded-full border border-border bg-transparent text-muted-foreground hover:bg-card shadow-none",
         selected: "rounded-full bg-primary text-primary-foreground shadow-none",
         tab: "rounded-full bg-card text-foreground shadow-sm",

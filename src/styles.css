@@ -3,8 +3,8 @@
 @import "tw-animate-css";
 @custom-variant dark (&:is(.dark *));
 @theme inline {
-  --font-sans: "DM Sans", sans-serif;
-  --font-display: "DM Serif Display", Georgia, serif;
+  --font-sans: "Manrope", "DM Sans", sans-serif;
+  --font-display: "Saira", "Manrope", sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -31,20 +31,29 @@
   --radius-xl: 12px;
 }
 :root {
-  --background: oklch(0.989 0.004 85);
-  --foreground: oklch(0.235 0.012 65);
-  --card: oklch(1 0 0);
-  --primary: oklch(0.235 0.012 65);
-  --primary-foreground: oklch(0.989 0.004 85);
-  --secondary: oklch(0.945 0.016 78);
-  --muted: oklch(0.965 0.008 80);
-  --muted-foreground: oklch(0.52 0.018 65);
-  --border: oklch(0.905 0.014 75);
-  --destructive: oklch(0.55 0.18 30);
-  --star: oklch(0.65 0.105 75);
-  --hero-ground: oklch(0.954 0.02 80);
-  --shadow-search: 0 6px 24px oklch(0.235 0.012 65 / 0.06);
-  --shadow-card: 0 10px 25px oklch(0.235 0.012 65 / 0.08);
+  /* "Mecha sky" theme: pale cool sky light, silver-white, soft lavender,
+     deep navy/charcoal, one small red accent. */
+  --background: oklch(0.975 0.012 245);
+  --foreground: oklch(0.24 0.035 262);
+  --card: oklch(0.995 0.004 260 / 0.78);
+  --primary: oklch(0.26 0.045 262);
+  --primary-foreground: oklch(0.985 0.006 250);
+  --secondary: oklch(0.93 0.022 270);
+  --muted: oklch(0.955 0.014 255);
+  --muted-foreground: oklch(0.5 0.03 258);
+  --border: oklch(0.88 0.02 255);
+  --destructive: oklch(0.58 0.2 25);
+  --star: oklch(0.62 0.2 22);
+  --lavender: oklch(0.84 0.06 290);
+  --sky: oklch(0.88 0.05 238);
+  --hero-ground: linear-gradient(
+    165deg,
+    oklch(0.9 0.045 238) 0%,
+    oklch(0.95 0.02 250) 45%,
+    oklch(0.93 0.035 285) 100%
+  );
+  --shadow-search: 0 8px 30px oklch(0.45 0.08 250 / 0.14);
+  --shadow-card: 0 18px 40px oklch(0.3 0.06 260 / 0.18), 0 0 0 1px oklch(1 0 0 / 0.6);
 }
 @layer base {
   * {
@@ -53,7 +62,12 @@
   }
   body {
     margin: 0;
-    background: var(--background);
+    min-height: 100vh;
+    background:
+      radial-gradient(1100px 600px at 85% -10%, oklch(0.88 0.06 236 / 0.75), transparent 70%),
+      radial-gradient(900px 500px at -10% 30%, oklch(0.9 0.05 290 / 0.45), transparent 70%),
+      linear-gradient(180deg, oklch(0.95 0.025 240) 0%, var(--background) 40%);
+    background-attachment: fixed;
     color: var(--foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -61,7 +75,7 @@
   h1,
   h2,
   h3 {
-    font-weight: 400;
+    font-weight: 300;
   }
   button,
   input {
@@ -72,7 +86,7 @@
     -webkit-tap-highlight-color: transparent;
   }
   ::selection {
-    background: var(--secondary);
+    background: var(--lavender);
   }
 }
 .page-width {
@@ -470,6 +484,166 @@
     transform: translateY(0);
   }
 }
+/* ---- Mecha sky theme layer: glow, glass and silver edges ---- */
+body::before {
+  /* soft bokeh specks of light */
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(6px 6px at 12% 18%, oklch(1 0 0 / 0.9), transparent 70%),
+    radial-gradient(10px 10px at 78% 12%, oklch(1 0 0 / 0.7), transparent 70%),
+    radial-gradient(4px 4px at 64% 34%, oklch(1 0 0 / 0.8), transparent 70%),
+    radial-gradient(14px 14px at 91% 46%, oklch(0.95 0.03 290 / 0.55), transparent 70%),
+    radial-gradient(8px 8px at 22% 72%, oklch(1 0 0 / 0.6), transparent 70%),
+    radial-gradient(5px 5px at 48% 88%, oklch(1 0 0 / 0.7), transparent 70%);
+}
+#root {
+  position: relative;
+  z-index: 1;
+}
+.wordmark {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.hero {
+  background: var(--hero-ground);
+  border: 1px solid oklch(1 0 0 / 0.7);
+  border-radius: 18px;
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.9),
+    0 30px 60px -30px oklch(0.3 0.07 260 / 0.35);
+}
+.hero::before {
+  /* sun flare from the upper right */
+  content: "";
+  position: absolute;
+  width: 520px;
+  height: 520px;
+  right: -140px;
+  top: -220px;
+  background: radial-gradient(circle, oklch(1 0 0 / 0.95), oklch(1 0 0 / 0) 65%);
+  pointer-events: none;
+}
+.hero::after {
+  /* thin red sensor line, the one hot accent */
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  width: 64px;
+  height: 2px;
+  transform: translateX(-50%);
+  border-radius: 2px;
+  background: var(--star);
+  box-shadow: 0 0 12px var(--star);
+}
+.hero h1 {
+  letter-spacing: -0.01em;
+  color: var(--primary);
+}
+.hero h1 em {
+  font-style: normal;
+  font-weight: 500;
+  color: transparent;
+  background: linear-gradient(100deg, oklch(0.45 0.06 262), oklch(0.68 0.09 290));
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.eyebrow {
+  color: var(--muted-foreground);
+  letter-spacing: 3px;
+}
+.hero-photo {
+  border: 3px solid oklch(1 0 0 / 0.85);
+  box-shadow:
+    0 25px 50px -20px oklch(0.25 0.06 262 / 0.55),
+    0 0 40px oklch(0.92 0.04 240 / 0.8);
+  filter: saturate(0.85) contrast(1.03);
+}
+.search-form {
+  background: oklch(1 0 0 / 0.72);
+  border: 1px solid oklch(1 0 0 / 0.9);
+  backdrop-filter: blur(10px);
+}
+.trust-strip,
+.site-footer {
+  border-color: oklch(0.85 0.025 255);
+}
+.partner {
+  color: oklch(0.55 0.03 258);
+}
+.feature-icon {
+  background: linear-gradient(145deg, oklch(1 0 0), oklch(0.9 0.035 270));
+  border: 1px solid oklch(1 0 0 / 0.9);
+  box-shadow: 0 6px 18px oklch(0.4 0.07 260 / 0.15);
+  color: var(--primary);
+}
+.barber-card {
+  background: oklch(1 0 0 / 0.7);
+  border: 1px solid oklch(1 0 0 / 0.85);
+  border-radius: 14px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 30px -15px oklch(0.3 0.06 260 / 0.25);
+}
+.barber-card:hover {
+  box-shadow:
+    var(--shadow-card),
+    0 0 30px oklch(0.85 0.06 240 / 0.6);
+}
+.barber-image {
+  filter: saturate(0.85);
+}
+.popular-badge {
+  background: oklch(0.24 0.035 262 / 0.82);
+  color: oklch(0.97 0.01 250);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  backdrop-filter: blur(6px);
+}
+.service-tag {
+  background: oklch(0.93 0.025 265);
+  color: oklch(0.38 0.04 262);
+}
+.auth-visual {
+  border-radius: 18px;
+  border: 1px solid oklch(1 0 0 / 0.8);
+  box-shadow: 0 30px 60px -25px oklch(0.25 0.06 262 / 0.5);
+}
+.auth-visual::after {
+  /* cool sky wash over the photo */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    200deg,
+    oklch(0.9 0.05 238 / 0.35),
+    transparent 45%,
+    oklch(0.25 0.05 262 / 0.35)
+  );
+  pointer-events: none;
+}
+.segmented {
+  background: oklch(0.92 0.025 265 / 0.8);
+  border: 1px solid oklch(1 0 0 / 0.8);
+}
+.field input {
+  background: oklch(1 0 0 / 0.75);
+  border-color: oklch(0.86 0.025 258);
+  transition:
+    border-color 200ms,
+    box-shadow 200ms;
+}
+.field input:focus {
+  border-color: oklch(0.55 0.08 262);
+  box-shadow: 0 0 0 4px oklch(0.85 0.06 270 / 0.45);
+}
+.shell-content h1 {
+  color: var(--primary);
+}
 @media (min-width: 1450px) {
   .hero {
     min-height: 520px;
@@ -661,4 +835,9 @@
   *::after {
     transition: none !important;
   }
+}
+/* Keep red as a single small accent: rating stars go cool silver-navy. */
+.card-bottom .text-star {
+  color: oklch(0.45 0.07 270);
+  fill: oklch(0.45 0.07 270);
 }
