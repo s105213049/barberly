@@ -1571,9 +1571,6 @@ body::after {
 .market-search input {
   font-size: 12px;
 }
-.market-grid .barber-card {
-  color: inherit;
-}
 .market-placeholder {
   display: flex;
   align-items: center;
@@ -1585,7 +1582,7 @@ body::after {
   margin-top: 8px;
   font-size: 11px;
   line-height: 1.6;
-  color: var(--muted-foreground);
+  color: oklch(0.72 0.03 258);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
