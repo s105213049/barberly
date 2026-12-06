@@ -29,9 +29,10 @@ function createSupabaseFetch(supabaseKey: string): typeof fetch {
 }
 
 function createSupabaseClient() {
-  // Vite inlines VITE_* variables at build time (set them in Vercel's project settings too).
-  const SUPABASE_URL = import.meta.env["VITE_SUPABASE_URL"];
-  const SUPABASE_PUBLISHABLE_KEY = import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
+  // Vite inlines VITE_* variables at build time (set the same two in Vercel's project settings).
+  // Trim so stray spaces pasted into .env or the Vercel dashboard don't break the client.
+  const SUPABASE_URL = import.meta.env["VITE_SUPABASE_URL"]?.trim();
+  const SUPABASE_PUBLISHABLE_KEY = import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"]?.trim();
 
   if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
     const missing = [
