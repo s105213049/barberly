@@ -57,7 +57,7 @@ export default function Home() {
         </form>
         <Button variant="pill" className="h-10 px-6 text-xs" asChild>
           <Link to={user ? "/barbers" : "/login"}>
-            {user ? "My account" : "Login"}
+            {user ? "Find a barber" : "Login"}
             <ArrowUpRight size={14} />
           </Link>
         </Button>

@@ -1,20 +1,24 @@
 import type { ReactNode } from "react";
 import { useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { LogOut } from "lucide-react";
+import { LogIn, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useSignedInUser } from "@/components/AuthProvider";
+import { useAuth } from "@/components/AuthProvider";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile } from "@/lib/profile";
 import { accountPresentation } from "@/lib/account";
 
-/** Header + footer for signed-in pages. Shop accounts get the shop navigation. */
+/**
+ * Header + footer for app pages. Works signed in or out (the barber pages are public).
+ * Shop accounts get the shop navigation; everyone else gets the customer navigation.
+ */
 export function AppShell({ children }: { children: ReactNode }) {
-  const user = useSignedInUser();
+  const { user, loading } = useAuth();
   const { data: profile } = useProfile();
   const presentation = accountPresentation(profile ?? {});
   const navigate = useNavigate();
+  const location = useLocation();
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -39,26 +43,42 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Link to="/" className="wordmark">
           Barberly.
         </Link>
-        {presentation.isBarber && (
+        {presentation.isBarber ? (
           <nav className="dash-nav" aria-label="Shop">
             <NavLink to="/shop" end>
               Shop setup
             </NavLink>
             <NavLink to="/shop/bookings">Services & slots</NavLink>
           </nav>
+        ) : (
+          <nav className="dash-nav customer-nav" aria-label="Customer">
+            <NavLink to="/barbers">Find a barber</NavLink>
+            {user && <NavLink to="/bookings">My bookings</NavLink>}
+          </nav>
         )}
-        <div className="shell-account flex items-center gap-3 text-xs">
-          <span className="break-all">{profile?.display_name?.trim() || user.email}</span>
-          {presentation.tag && (
-            <span className="rounded-full bg-secondary px-3 py-1 text-[10px]">
-              {presentation.tag}
-            </span>
-          )}
-          <Button variant="pill" onClick={signOut} disabled={busy}>
-            <LogOut />
-            Sign Out
-          </Button>
-        </div>
+        {user ? (
+          <div className="shell-account flex items-center gap-3 text-xs">
+            <span className="break-all">{profile?.display_name?.trim() || user.email}</span>
+            {presentation.tag && (
+              <span className="rounded-full bg-secondary px-3 py-1 text-[10px]">
+                {presentation.tag}
+              </span>
+            )}
+            <Button variant="pill" onClick={signOut} disabled={busy}>
+              <LogOut />
+              Sign Out
+            </Button>
+          </div>
+        ) : (
+          !loading && (
+            <Button asChild variant="pill">
+              <Link to={`/login?next=${encodeURIComponent(location.pathname)}`}>
+                <LogIn />
+                Sign in
+              </Link>
+            </Button>
+          )
+        )}
       </header>
       {error && (
         <p role="alert" className="text-center text-xs text-destructive">

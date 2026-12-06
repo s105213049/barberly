@@ -10,13 +10,22 @@ export function accountPresentation(profile: { role?: string | null }) {
     title: isBarber ? "Your shop is open for setup." : "A good hair day is on its way.",
     message: isBarber
       ? "Add your barbers, services and opening hours so customers can find you."
-      : "Barbers near you are coming soon. Own a shop? Open it on Barberly in a few minutes.",
+      : "Find a barber you like and book a time that suits you.",
   };
 }
 
-/** Where a signed-in account lands after login. M1.1 only routes shop and customer. */
+/** Where a signed-in account lands after login. Shops go to their setup, customers browse barbers. */
 export function homeForRole(role: string | null | undefined): string {
   return role === "shop" ? "/shop" : "/barbers";
+}
+
+/**
+ * After login a customer goes back to the page that sent them (e.g. a barber's page they wanted
+ * to book). Only same-site paths are accepted; shops always land on their own setup.
+ */
+export function afterLogin(role: string | null | undefined, next: string | null): string {
+  const safe = next && next.startsWith("/") && !next.startsWith("//") ? next : null;
+  return role !== "shop" && safe ? safe : homeForRole(role);
 }
 
 export function signUpOptions(role: AccountKind, origin: string) {

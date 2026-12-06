@@ -7,7 +7,7 @@ import { routes } from "@/App";
 
 // Match routes without rendering: the pages need Supabase, which the test run lacks.
 describe("App routing", () => {
-  it.each(["/", "/login", "/barbers", "/shop", "/shop/bookings"])(
+  it.each(["/", "/login", "/barbers", "/bookings", "/shop", "/shop/bookings"])(
     "matches a page for %s",
     (path) => {
       const matches = matchRoutes(routes, path);
@@ -19,4 +19,9 @@ describe("App routing", () => {
     expect(matchRoutes(routes, "/app")?.at(-1)?.route.path).toBe("*");
     expect(matchRoutes(routes, "/dashboard")?.at(-1)?.route.path).toBe("*");
   });
+});
+
+describe("Barber detail route", () => {
+  it("matches /barbers/:id", () =>
+    expect(matchRoutes(routes, "/barbers/abc")?.at(-1)?.route.path).toBe("/barbers/:id"));
 });

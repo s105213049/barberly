@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { usePageMeta } from "@/lib/page-meta";
 import { useEffect, useState, type FormEvent } from "react";
 import {
@@ -13,7 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/components/AuthProvider";
 import { supabase } from "@/integrations/supabase/client";
-import { homeForRole, signUpOptions, type AccountKind } from "@/lib/account";
+import { afterLogin, signUpOptions, type AccountKind } from "@/lib/account";
 import { useProfile } from "@/lib/profile";
 import woman from "@/assets/woman.jpg";
 export default function Login() {
@@ -22,6 +22,8 @@ export default function Login() {
     "Join Barberly as a customer or barber. Sign in to your account with email and password.",
   );
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const next = params.get("next");
   const { user } = useAuth();
   const { data: profile, isSuccess, isError: profileFailed } = useProfile();
   const profileLoaded = isSuccess || profileFailed;
@@ -35,8 +37,8 @@ export default function Login() {
   const [notice, setNotice] = useState("");
   // Once signed in, send the account to its home by profiles.role (shop or customer).
   useEffect(() => {
-    if (user && profileLoaded) void navigate(homeForRole(profile?.role), { replace: true });
-  }, [user, profile, profileLoaded, navigate]);
+    if (user && profileLoaded) void navigate(afterLogin(profile?.role, next), { replace: true });
+  }, [user, profile, profileLoaded, navigate, next]);
   async function submit(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
