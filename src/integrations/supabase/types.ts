@@ -14,7 +14,37 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      profiles: {
+        Row: {
+          bank_account_name: string | null
+          bank_account_number: string | null
+          created_at: string
+          display_name: string | null
+          email: string | null
+          id: string
+          role: string
+        }
+        ComputedFields: never
+        Insert: {
+          bank_account_name?: string | null
+          bank_account_number?: string | null
+          created_at?: string
+          display_name?: string | null
+          email?: string | null
+          id: string
+          role?: string
+        }
+        Update: {
+          bank_account_name?: string | null
+          bank_account_number?: string | null
+          created_at?: string
+          display_name?: string | null
+          email?: string | null
+          id?: string
+          role?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
