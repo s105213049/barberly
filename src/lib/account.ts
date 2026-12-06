@@ -14,18 +14,23 @@ export function accountPresentation(profile: { role?: string | null }) {
   };
 }
 
-/** Where a signed-in account lands after login. Shops go to their setup, customers browse barbers. */
+/**
+ * Where a signed-in account lands after login. Shops go to their setup, the admin to payouts,
+ * customers browse barbers.
+ */
 export function homeForRole(role: string | null | undefined): string {
-  return role === "shop" ? "/shop" : "/barbers";
+  if (role === "shop") return "/shop";
+  if (role === "admin") return "/admin/payouts";
+  return "/barbers";
 }
 
 /**
  * After login a customer goes back to the page that sent them (e.g. a barber's page they wanted
- * to book). Only same-site paths are accepted; shops always land on their own setup.
+ * to book). Only same-site paths are accepted; shops and the admin always land on their own home.
  */
 export function afterLogin(role: string | null | undefined, next: string | null): string {
   const safe = next && next.startsWith("/") && !next.startsWith("//") ? next : null;
-  return role !== "shop" && safe ? safe : homeForRole(role);
+  return role !== "shop" && role !== "admin" && safe ? safe : homeForRole(role);
 }
 
 export function signUpOptions(role: AccountKind, origin: string) {

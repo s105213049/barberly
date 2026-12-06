@@ -12,6 +12,7 @@ import {
 import { AuthProvider } from "@/components/AuthProvider";
 import { RequireAuth } from "@/components/RequireAuth";
 import { RequireShop } from "@/components/RequireShop";
+import { RequireAdmin } from "@/components/RequireAdmin";
 import Home from "@/pages/Home";
 import Login from "@/pages/Login";
 import Barbers from "@/pages/Barbers";
@@ -21,6 +22,8 @@ import BookingSuccess from "@/pages/BookingSuccess";
 import { Toaster } from "@/components/ui/sonner";
 import ShopSetup from "@/pages/ShopSetup";
 import ShopBookings from "@/pages/ShopBookings";
+import ShopEarnings from "@/pages/ShopEarnings";
+import AdminPayouts from "@/pages/AdminPayouts";
 
 function NotFoundComponent() {
   return (
@@ -86,7 +89,7 @@ function RootLayout() {
 }
 
 // Routes: public /, /login, /barbers, /barbers/:id; signed-in /bookings, /bookings/success;
-// shop-only /shop and /shop/bookings.
+// shop-only /shop, /shop/bookings and /shop/earnings; admin-only /admin/payouts.
 // Everything else renders the 404 page.
 export const routes: RouteObject[] = [
   {
@@ -127,6 +130,22 @@ export const routes: RouteObject[] = [
           <RequireShop>
             <ShopBookings />
           </RequireShop>
+        ),
+      },
+      {
+        path: "/shop/earnings",
+        element: (
+          <RequireShop>
+            <ShopEarnings />
+          </RequireShop>
+        ),
+      },
+      {
+        path: "/admin/payouts",
+        element: (
+          <RequireAdmin>
+            <AdminPayouts />
+          </RequireAdmin>
         ),
       },
       { path: "*", element: <NotFoundComponent /> },

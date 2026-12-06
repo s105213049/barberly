@@ -41,6 +41,8 @@ describe("after login", () => {
     expect(afterLogin("customer", "//evil.example")).toBe("/barbers"));
   it("always sends a shop to its setup", () =>
     expect(afterLogin("shop", "/barbers/123")).toBe("/shop"));
+  it("sends the admin to payouts after login", () =>
+    expect(afterLogin("admin", "/barbers/123")).toBe("/admin/payouts"));
 });
 
 describe("errMessage", () => {

@@ -1963,3 +1963,171 @@ body::after {
     align-items: center;
   }
 }
+
+/* ── M2.2 settlement: /admin/payouts and /shop/earnings ── */
+.payout-filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 14px;
+  margin-top: 18px;
+}
+.payout-filters select,
+.payout-helper input,
+.payout-note,
+.payout-ref {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 2px;
+  border: 1px solid var(--border);
+  background: oklch(1 0 0 / 0.85);
+  font-size: 13px;
+}
+.payout-helper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+.payout-helper input {
+  width: auto;
+  padding: 6px 10px;
+}
+.payout-table {
+  margin-top: 18px;
+  font-size: 13px;
+}
+.payout-row {
+  display: grid;
+  grid-template-columns: 24px 1.5fr 1.3fr 1.2fr 0.8fr 0.8fr 0.9fr;
+  gap: 12px;
+  align-items: center;
+  padding: 11px 6px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+.payout-row-head {
+  cursor: default;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.payout-row.is-picked {
+  background: oklch(0.92 0.04 265 / 0.6);
+}
+.payout-row.is-locked {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.payout-row .num {
+  text-align: right;
+  font-family: var(--font-mono);
+}
+.payout-build {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.payout-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.payout-totals strong {
+  color: var(--primary);
+}
+.payout-build-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.payout-note {
+  min-width: 240px;
+}
+.payout-ledger {
+  display: flex;
+  flex-direction: column;
+}
+.payout-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border);
+}
+.payout-card:last-child {
+  border-bottom: none;
+}
+.payout-card h3 {
+  margin: 10px 0 4px;
+}
+.payout-card.status-cancelled {
+  opacity: 0.55;
+}
+.payout-ref {
+  width: 220px;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+.payout-status-pending_transfer {
+  background: oklch(0.95 0.05 85);
+}
+.payout-status-transferred {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.earn-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.earn-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.earn-box strong {
+  font-family: var(--font-display);
+  font-size: 22px;
+  color: var(--primary);
+}
+.earn-items {
+  margin-top: 6px;
+  padding-left: 14px;
+  list-style: disc;
+}
+
+@media (max-width: 760px) {
+  .payout-filters,
+  .earn-summary {
+    grid-template-columns: 1fr;
+  }
+  .payout-row {
+    grid-template-columns: 24px 1fr 1fr;
+  }
+  .payout-row-head {
+    display: none;
+  }
+  .payout-card,
+  .payout-build-actions {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+.payout-filters select {
+  display: block;
+  margin-top: 9px;
+  height: 48px;
+  border-radius: 6px;
+  background: var(--card);
+  padding: 0 14px;
+}

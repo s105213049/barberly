@@ -35,7 +35,7 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  // Once signed in, send the account to its home by profiles.role (shop or customer).
+  // Once signed in, send the account to its home by profiles.role (shop, admin or customer).
   useEffect(() => {
     if (user && profileLoaded) void navigate(afterLogin(profile?.role, next), { replace: true });
   }, [user, profile, profileLoaded, navigate, next]);

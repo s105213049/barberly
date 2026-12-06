@@ -11,12 +11,14 @@ import { accountPresentation } from "@/lib/account";
 
 /**
  * Header + footer for app pages. Works signed in or out (the barber pages are public).
- * Shop accounts get the shop navigation; everyone else gets the customer navigation.
+ * Shop accounts get the shop navigation, the admin gets the payouts link, everyone else gets the
+ * customer navigation.
  */
 export function AppShell({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
   const { data: profile } = useProfile();
   const presentation = accountPresentation(profile ?? {});
+  const isAdmin = profile?.role === "admin";
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
@@ -49,6 +51,12 @@ export function AppShell({ children }: { children: ReactNode }) {
               Shop setup
             </NavLink>
             <NavLink to="/shop/bookings">Services & slots</NavLink>
+            <NavLink to="/shop/earnings">Earnings</NavLink>
+          </nav>
+        ) : isAdmin ? (
+          <nav className="dash-nav customer-nav" aria-label="Admin">
+            <NavLink to="/admin/payouts">Payouts</NavLink>
+            <NavLink to="/barbers">Find a barber</NavLink>
           </nav>
         ) : (
           <nav className="dash-nav customer-nav" aria-label="Customer">
@@ -59,9 +67,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         {user ? (
           <div className="shell-account flex items-center gap-3 text-xs">
             <span className="break-all">{profile?.display_name?.trim() || user.email}</span>
-            {presentation.tag && (
+            {(presentation.tag || isAdmin) && (
               <span className="rounded-full bg-secondary px-3 py-1 text-[10px]">
-                {presentation.tag}
+                {presentation.tag ?? "admin"}
               </span>
             )}
             <Button variant="pill" onClick={signOut} disabled={busy}>

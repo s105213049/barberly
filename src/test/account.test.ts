@@ -22,6 +22,8 @@ describe("Account type", () => {
     expect(homeForRole("customer")).toBe("/barbers");
     expect(homeForRole(undefined)).toBe("/barbers");
   });
+  it("routes the admin to the payouts page", () =>
+    expect(homeForRole("admin")).toBe("/admin/payouts"));
   it("treats onboarding as complete only with shop name and both bank fields", () => {
     const base = {
       display_name: "Downtown Cuts",
