@@ -1,7 +1,7 @@
-import first from "@/assets/stylist-0.jpg.asset.json";
-import second from "@/assets/stylist-1.jpg.asset.json";
-import third from "@/assets/stylist-2.jpg.asset.json";
-import fourth from "@/assets/stylist-3.jpg.asset.json";
+import first from "@/assets/stylist-0.jpg";
+import second from "@/assets/stylist-1.jpg";
+import third from "@/assets/stylist-2.jpg";
+import fourth from "@/assets/stylist-3.jpg";
 export const services = ["All", "Cut", "Color", "Perm", "Beard"] as const;
 export type ServiceFilter = (typeof services)[number];
 export const barbers = [
@@ -13,7 +13,7 @@ export const barbers = [
     rating: "4.9",
     reviews: 128,
     price: 35,
-    image: first.url,
+    image: first,
   },
   {
     name: "Sophie Laurent",
@@ -23,7 +23,7 @@ export const barbers = [
     rating: "4.9",
     reviews: 96,
     price: 45,
-    image: second.url,
+    image: second,
   },
   {
     name: "Daniel Kim",
@@ -33,7 +33,7 @@ export const barbers = [
     rating: "4.8",
     reviews: 112,
     price: 30,
-    image: third.url,
+    image: third,
   },
   {
     name: "Marcus Reed",
@@ -43,7 +43,7 @@ export const barbers = [
     rating: "5.0",
     reviews: 84,
     price: 40,
-    image: fourth.url,
+    image: fourth,
   },
 ];
 export function filterBarbers(service: ServiceFilter, search: string) {

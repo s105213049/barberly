@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/components/AuthProvider";
 import { supabase } from "@/integrations/supabase/client";
 import { signUpOptions, type AccountKind } from "@/lib/account";
-import woman from "@/assets/woman.jpg.asset.json";
+import woman from "@/assets/woman.jpg";
 export default function Login() {
   usePageMeta(
     "Sign in or join — Barberly",
@@ -78,7 +78,7 @@ export default function Login() {
       </header>
       <main className="auth-layout">
         <div className="auth-visual fade-in">
-          <img src={woman.url} alt="Beautifully styled chestnut waves" />
+          <img src={woman} alt="Beautifully styled chestnut waves" />
         </div>
         <div className="auth-form fade-in">
           <span className="eyebrow">Your good hair era</span>

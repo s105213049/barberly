@@ -23,8 +23,8 @@ import {
 } from "@/components/ui/dialog";
 import { useAuth } from "@/components/AuthProvider";
 import { barbers, filterBarbers, services, type ServiceFilter } from "@/lib/barbers";
-import man from "@/assets/man.jpg.asset.json";
-import woman from "@/assets/woman.jpg.asset.json";
+import man from "@/assets/man.jpg";
+import woman from "@/assets/woman.jpg";
 
 export default function Home() {
   usePageMeta(
@@ -66,7 +66,7 @@ export default function Home() {
         <section className="hero fade-in">
           <div>
             <img
-              src={man.url}
+              src={man}
               alt="Sculpted wavy hairstyle with a clean tapered cut"
               className="hero-photo hero-photo-left"
             />
@@ -119,7 +119,7 @@ export default function Home() {
           </div>
           <div>
             <img
-              src={woman.url}
+              src={woman}
               alt="Soft chestnut waves styled by a professional hairstylist"
               className="hero-photo hero-photo-right"
             />
